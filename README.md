@@ -16,7 +16,7 @@ Dev (git push main) -> GitHub Actions (OIDC, no stored keys) -> ECR hello-app:<c
 
 In my repo, the token's `sub` looked like: `repo:<owner>@<owner-id>/<repo>@<repo-id>:ref:refs/heads/main`. See GitHub docs for the `sub` claim: https://docs.github.com/en/actions/concepts/security-for-github-actions/about-security-for-github-actions#about-the-oidc-token - repos/orgs can customise it, so I state it as observed in my repo, not as a universal rule.
 
-- **Verify no-case (verified Dec 7):** Dispatched temp workflow from branch `test-no-case` - failed at `Configure AWS credentials` with `Could not assume role with OIDC: web identity token could not be validated`. Pin rejects non-main. Temp workflow + branch deleted after test.
+- **Verify no-case (CORRECTION Dec 7 - test method invalid):** Dispatch-based test failed for BOTH main and test-no-case with `Could not assume role with OIDC: web identity token could not be validated`, and CloudTrail logged no AssumeRole event. Dispatch tokens differ from push tokens, so this test did NOT prove pin rejection. Push run #7 green proves pin allows main. Proper no-case test must use a push event, not dispatch. Temp workflow + branch deleted.
 
 Trust (`ecr-oidc/main.tf`): one `StringEquals` on `aud` = `sts.amazonaws.com` + `sub` = exact value above. No `*` in IDs. If someone reuses my name/repo later, their IDs differ, so they cannot assume my role.
 
