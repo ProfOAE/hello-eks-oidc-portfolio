@@ -1,7 +1,8 @@
 name: day99-deploy
+# Portfolio version - MANUAL RUN ONLY. Do not auto-run on push.
+# Real live run was in private repo day99-project, pipeline #7 green.
+# This repo has no AWS role / vars / cluster, so push must not trigger deploy.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   id-token: write
@@ -10,25 +11,25 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      AWS_REGION: ${{ vars.AWS_REGION }}
-      ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      AWS_REGION: eu-central-1
+      ACCOUNT_ID: <account-id>
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::<account-id>:role/<role-name>
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-region: eu-central-1
       - name: Build and push
         run: |
-          REPO=<account-id>.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com/hello-app
+          REPO=<account-id>.dkr.ecr.eu-central-1.amazonaws.com/hello-app
           SHA=${{ github.sha }}
           docker build -t $REPO:$SHA ./app
-          aws ecr get-login-password --region ${{ vars.AWS_REGION }} | docker login --username AWS --password-stdin $REPO
+          aws ecr get-login-password --region eu-central-1 | docker login --username AWS --password-stdin $REPO
           docker push $REPO:$SHA
           echo "IMAGE=$REPO:$SHA" >> $GITHUB_ENV
       - name: Deploy to EKS
         run: |
-          aws eks update-kubeconfig --name hello-eks --region ${{ vars.AWS_REGION }}
+          aws eks update-kubeconfig --name hello-eks --region eu-central-1
           sed -i "s|<account-id>.dkr.ecr.*hello-app:<commit-sha>|$IMAGE|" k8s/deployment.yaml
           kubectl apply -f k8s/
           kubectl rollout status deployment/hello-app --timeout=180s
