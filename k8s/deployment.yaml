@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: hello-app }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: hello-app } }
+  template:
+    metadata: { labels: { app: hello-app } }
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: hello-app } }
+      containers:
+        - name: hello-app
+          image: <account-id>.dkr.ecr.eu-central-1.amazonaws.com/hello-app:<commit-sha>
+          ports: [{ containerPort: 80 }]
+          resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "250m", memory: "256Mi" } }
+          readinessProbe: { httpGet: { path: /, port: 80 }, initialDelaySeconds: 5, periodSeconds: 5 }

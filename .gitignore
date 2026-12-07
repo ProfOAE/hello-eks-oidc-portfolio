@@ -1,0 +1,10 @@
+*.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform/
+tfplan
+tf-pinned-plan
+tf-destroy-plan*
+*.json
+.DS_Store
+!addons/lb-controller-policy.json

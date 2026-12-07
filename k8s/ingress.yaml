@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello-app
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443},{"HTTP":80}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-central-1:<account-id>:certificate/<cert-id>
+spec:
+  ingressClassName: alb
+  rules:
+    - host: app.<domain>
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: hello-app, port: { number: 80 } } }
